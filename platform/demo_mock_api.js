@@ -61,6 +61,9 @@
         demo: true,
         demo_presenter: false,
       };
+      const visTools = (demo.tools || []).filter(t =>
+        isHq || !Array.isArray(t.cities) || t.cities.includes(curCity)
+      );
       return jsonResp({
         ok: true,
         access,
@@ -68,7 +71,7 @@
         periods: { active: reqPeriod, stored: demo.periods.stored, options: demo.periods.options },
         nodes: demo.nodes,
         edges: [],
-        tools: [],
+        tools: visTools,
         boards: [],
         board_live: {},
         boards_live: { BD_ER_1: { chart: { red_cnt: 3, yellow_cnt: 46, green_cnt: 0, maternity_cnt: 85 } } },
@@ -148,6 +151,29 @@
         ok: true, code, period: reqPeriod, total: rows.length, page: 1, page_size: 50,
         columns: ["工号", "姓名", "城市", "三级部门", "四级部门", "职级", "在职状态"],
         rows, snapshots: [],
+      });
+    }
+
+    if (p === "/api/platform/embedded-tool") {
+      const tid = (q.get("id") || "T06").toUpperCase();
+      const tObj = (demo.tools || []).find(t => t.id === tid) || { id: tid, name: `${tid} 工具工作台`, scene: "在线演示模式", saved_hours_month: 8 };
+      const frameUrl = `./platform/tool_demo_frame.html?id=${encodeURIComponent(tObj.id)}&name=${encodeURIComponent(tObj.name)}&scene=${encodeURIComponent(tObj.scene || "")}&save=${encodeURIComponent(tObj.saved_hours_month || 8)}`;
+      return jsonResp({
+        ok: true, id: tObj.id, name: tObj.name, running: true, url: frameUrl, badge: "在线虚拟演示",
+      });
+    }
+
+    if (p === "/api/platform/run-tool") {
+      const rows = demo.employees.slice(0, 15).map((e, i) => ({
+        _row_id: i + 1,
+        工号: e.id, 姓名: e.name, 城市: e.centerLabel,
+        部门: e.deptL4, 职级: e.level, 核验结果: i % 5 === 0 ? "待复核（虚拟示例）" : "通过（虚拟示例）",
+      }));
+      return jsonResp({
+        ok: true, period: reqPeriod, total: rows.length,
+        summary: "已完成虚拟数据示例运行（共 15 条示例结果）",
+        columns: ["工号", "姓名", "城市", "部门", "职级", "核验结果"],
+        rows,
       });
     }
 

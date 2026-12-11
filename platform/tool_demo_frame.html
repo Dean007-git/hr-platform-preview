@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>工具演示工作台</title>
+  <style>
+    body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:#F3F6F4;color:#14201C;padding:24px}
+    .card{background:#fff;border:1px solid #DCE3DE;border-radius:14px;padding:22px 24px;max-width:980px;margin:0 auto;box-shadow:0 4px 16px rgba(15,23,42,.04)}
+    .top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+    .pill{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700;background:#E6F4F1;color:#0F766E}
+    .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:16px 0}
+    .kpi{background:#F8FAF9;border:1px solid #E5ECE8;border-radius:10px;padding:12px 14px}
+    .kpi span{display:block;font-size:12px;color:#5B6E67}
+    .kpi strong{display:block;font-size:22px;margin-top:4px;color:#0F766E}
+    table{width:100%;border-collapse:collapse;font-size:13px;margin-top:14px}
+    th,td{padding:10px 12px;border-bottom:1px solid #EEF2EF;text-align:left}
+    th{background:#F5F8F6;color:#3E5049;font-size:12px}
+    .note{margin-top:16px;padding:12px 14px;border-radius:10px;background:#F0FDFA;border:1px solid #CCFBF1;color:#115E59;font-size:13px;line-height:1.6}
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="top">
+      <div>
+        <span class="pill" id="tid">T00</span>
+        <h2 id="tname" style="margin:8px 0 4px;font-size:20px">内置工具演示工作台</h2>
+        <div id="tscene" style="font-size:13px;color:#5B6E67">在线静态预览模式 · 展示虚拟示例数据</div>
+      </div>
+      <span class="pill" style="background:#FEF3C7;color:#92400E">纯虚拟示例数据</span>
+    </div>
+    <div class="kpis">
+      <div class="kpi"><span>当期处理样本量</span><strong>180 条</strong></div>
+      <div class="kpi"><span>自动校验通过率</span><strong>98.3%</strong></div>
+      <div class="kpi"><span>待复核异常项</span><strong>3 项</strong></div>
+      <div class="kpi"><span>单次平均提效</span><strong id="tsave">16.0 h/月</strong></div>
+    </div>
+    <table>
+      <thead><tr><th>示例工号</th><th>示例姓名</th><th>归属中心</th><th>业务板块</th><th>规则核验结果</th><th>状态</th></tr></thead>
+      <tbody id="tb"></tbody>
+    </table>
+    <div class="note">
+      <strong>说明：</strong>当前为对外分享的纯静态在线演示环境（100% 虚拟数据，不含任何真实业务库与本地后端服务）。在本地桌面安装包（Windows <code>.exe</code>）或内网部署版中，此处直接拉起完整独立工具工作台并支持一键双向同步中央数据库与导出 Excel 交付包。
+    </div>
+  </div>
+  <script>
+    const q = new URLSearchParams(location.search);
+    document.getElementById("tid").textContent = q.get("id") || "TOOL";
+    document.getElementById("tname").textContent = q.get("name") || "内置工具演示工作台";
+    if (q.get("scene")) document.getElementById("tscene").textContent = q.get("scene");
+    if (q.get("save")) document.getElementById("tsave").textContent = q.get("save") + " h/月";
+    const rows = [
+      ["D10001", "陈明远", "成都", "国内酒店", "校验通过（虚拟示例）", "正常"],
+      ["D10012", "林思琪", "成都", "国际酒店", "校验通过（虚拟示例）", "正常"],
+      ["D10085", "周景行", "南通", "国内机票", "需人工复核边界项（示例）", "待复核"],
+      ["D10142", "吴嘉宁", "武汉", "二线运营", "校验通过（虚拟示例）", "正常"],
+      ["D10168", "郑宇轩", "南通", "国际机票", "校验通过（虚拟示例）", "正常"],
+    ];
+    document.getElementById("tb").innerHTML = rows.map(r =>
+      `<tr>${r.map((c,i)=> i===5 ? `<td><span class="pill" style="${c==='待复核'?'background:#FEF3C7;color:#92400E':''}">${c}</span></td>` : `<td>${c}</td>`).join("")}</tr>`
+    ).join("");
+  </script>
+</body>
+</html>
