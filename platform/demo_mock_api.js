@@ -122,21 +122,174 @@
       });
     }
 
-    if (p === "/api/platform/employee-360") {
-      const eid = q.get("emp_id") || "";
-      const hit = demo.employees.find(e => e.id === eid) || demo.employees[0];
+    if (p === "/api/platform/employee-search") {
+      const qStr = (q.get("q") || "").trim().toLowerCase();
+      const center = (q.get("center") || "all").toLowerCase();
+      const limit = Math.min(200, Math.max(10, Number(q.get("limit") || 60)));
+      const baseList = curCity === "beijing"
+        ? demo.employees
+        : demo.employees.filter(e => e.centerCity === curCity);
+      const cityCounts = { chengdu: 0, nantong: 0, wuhan: 0 };
+      for (const e of baseList) {
+        if (cityCounts[e.centerCity] !== undefined) cityCounts[e.centerCity]++;
+      }
+      const filtered = baseList.filter(e => {
+        if (center && center !== "all" && e.centerCity !== center) return false;
+        if (!qStr) return true;
+        return [e.id, e.name, e.deptL3, e.deptL4, e.deptL5, e.centerLabel, e.level]
+          .some(v => String(v || "").toLowerCase().includes(qStr));
+      });
+      const items = filtered.slice(0, limit).map((e, idx) => ({
+        emp_id: e.id,
+        name: e.name,
+        city: e.centerCity,
+        city_label: e.centerLabel,
+        queue: e.deptL5 || e.deptL4,
+        dept: e.deptL3,
+        table_count: 9 + (idx % 4),
+      }));
       return jsonResp({
         ok: true,
-        employee: hit,
-        summary: {
-          emp_id: hit.id, name: hit.name, city: hit.centerLabel,
-          dept_l3: hit.deptL3, dept_l4: hit.deptL4, level: hit.level,
-          status: "在职", hire_date: hit.hireDate,
+        query: q.get("q") || "",
+        total_employees: baseList.length,
+        active_count: baseList.length,
+        active_people: baseList.length,
+        city_counts: cityCounts,
+        items,
+      });
+    }
+
+    if (p === "/api/platform/employee-360") {
+      const eid = (q.get("emp_id") || "").toUpperCase();
+      const hit = demo.employees.find(e => e.id.toUpperCase() === eid) || demo.employees[0];
+      const seed = Number(String(hit.id).replace(/\D/g, "")) || 10001;
+      const isOut = String(hit.employeeType || "").includes("外包");
+      const sal = Number(hit.monthlySalary) || 7800;
+      const hireYr = Number((hit.hireDate || "2023-06-01").slice(0, 4)) || 2023;
+      const tenureYr = Math.max(0.2, (2026.95 - hireYr)).toFixed(1) + "年";
+      const schools = ["四川大学(示例)", "西南财经大学(示例)", "南通大学(示例)", "武汉理工大学(示例)", "华中师范大学(示例)"];
+      const majors = ["工商管理", "旅游管理", "汉语言文学", "电子商务", "人力资源管理"];
+      const riskBadge = hit.turnoverRisk === "高" ? "黄灯关注（绩效/违纪预警）" : "绿灯正常";
+
+      const months6 = ["2026-12", "2026-11", "2026-10", "2026-09", "2026-08", "2026-07"];
+      const perfGrades = [hit.performance || "A", "A", "B", "B", "A", "B"];
+      const perfRows = months6.map((m, i) => ({
+        账期: m,
+        绩效等级: perfGrades[i],
+        绩效得分: perfGrades[i] === "S" ? 96 : perfGrades[i] === "A" ? 89 : perfGrades[i] === "B" ? 81 : 72,
+        考核队列: hit.deptL4,
+        考核人: hit.directManager || "区域主管(示例)",
+      }));
+      const mentorRows = [
+        { 账期: "2026-10", 角色: "业务带教导师", 带教人数: 2, 带教评价: "优秀（虚拟示例）" },
+      ];
+      const ownPayRows = isOut ? [] : months6.map((m, i) => ({
+        账期: m,
+        基本工资: Math.round(sal * 0.62),
+        绩效奖金: Math.round(sal * (0.24 + (i % 2) * 0.04)),
+        津贴补贴: 450,
+        应发合计: Math.round(sal * (0.95 + (i % 3) * 0.03)),
+        实发合计: Math.round(sal * (0.81 + (i % 3) * 0.03)),
+      }));
+      const vendorPayRows = isOut ? months6.map((m, i) => ({
+        账期: m,
+        供应商: "示例外包服务商A",
+        结算工时: 168 + (i % 3) * 4,
+        应发小计: Math.round(sal * 0.92),
+        管理费: 320,
+        结算总计: Math.round(sal * 0.92 + 320),
+      })) : [];
+      const allowanceRows = [
+        { 账期: "2026-12", 津贴类型: "夜班与排班补贴", 金额: 300, 状态: "已随薪发放" },
+        { 账期: "2026-11", 津贴类型: "高峰期稳岗激励", 金额: 200, 状态: "已随薪发放" },
+      ];
+      const attMonthly = months6.map((m, i) => ({
+        账期: m,
+        应出勤天数: 21.75,
+        实际出勤天数: i === 2 ? 20.75 : 21.75,
+        迟到早退次数: i === 4 ? 1 : 0,
+        请假天数: i === 2 ? 1.0 : 0,
+        加班工时: 4.5 + (i % 3) * 2,
+      }));
+      const leaveRows = [
+        { 起始日期: "2026-10-14", 结束日期: "2026-10-14", 假期类型: "年休假", 天数: 1.0, 审批状态: "已通过" },
+        { 起始日期: "2026-06-05", 结束日期: "2026-06-05", 假期类型: "调休", 天数: 0.5, 审批状态: "已通过" },
+      ];
+      const mobilityRows = [
+        { 生效日期: "2026-09-01", 异动类型: "职级晋升 / 调薪", 原部门或岗位: `${hit.deptL4} · 专员`, 新部门或岗位: `${hit.deptL4} · ${hit.position}`, 备注: "窗口期评审通过（虚拟示例）" },
+        { 生效日期: "2025-07-01", 异动类型: "队列轮岗", 原部门或岗位: `${hit.deptL3} · 综合组`, 新部门或岗位: `${hit.deptL5}`, 备注: "跨技能培养" },
+      ];
+      const erEvents = hit.turnoverRisk === "高"
+        ? [{ 日期: "2026-11-18", 类型: "黄灯预警", 级别: "一般关注", 摘要: "连续两月绩效波动，已安排主管 1v1 辅导跟进（虚拟示例）", 状态: "跟进中" }]
+        : [{ 日期: "2026-08-10", 类型: "合规核验", 级别: "正常", 摘要: "年度劳动合同与考勤合规复核通过（虚拟示例）", 状态: "已归档" }];
+
+      const timeline = [
+        { date: "2026-12-01", cat: "comp", tone: "teal", badge: "薪酬", title: `2026-12 月度薪酬核算完成`, detail: `月度应发约 ¥${sal.toLocaleString()}（虚拟示例）`, source: "S15 薪酬月报" },
+        { date: "2026-11-15", cat: "honor", tone: "blue", badge: "绩效", title: `月度绩效评定：${perfGrades[0]} 档`, detail: `考核队列 ${hit.deptL4}，综合表现稳健`, source: "S38 绩效明细" },
+        { date: "2026-09-01", cat: "role", tone: "purple", badge: "晋升", title: `职级与岗位调整为 ${hit.levelCode} · ${hit.position}`, detail: `通过窗口期评估并完成定岗`, source: "S36 人才盘点" },
+        { date: "2026-08-10", cat: "risk", tone: hit.turnoverRisk === "高" ? "amber" : "teal", badge: "风控", title: erEvents[0].类型, detail: erEvents[0].摘要, source: "S31 风险台账" },
+        { date: hit.hireDate || "2023-06-15", cat: "lifecycle", tone: "teal", badge: "入职", title: `入职 ${hit.centerLabel} · ${hit.deptL3}`, detail: `分配至 ${hit.deptL5}，用工性质：${hit.employeeType}`, source: "S03 花名册" },
+      ];
+
+      const linkedTables = [
+        { code: "S03", name: "HR系统花名册", count: 12 },
+        { code: "S15", name: "薪酬月报", count: 6 },
+        { code: "S38", name: "绩效考核明细", count: 6 },
+        { code: "S06", name: "考勤月度汇总", count: 6 },
+        { code: "S36", name: "人才盘点记录", count: 1 },
+        { code: "S32", name: "管理与支撑岗名单", count: 1 },
+        { code: "S28", name: "架构对应表", count: 1 },
+        { code: "S31", name: "风险Case台账", count: erEvents.length },
+      ];
+
+      return jsonResp({
+        ok: true,
+        emp_id: hit.id,
+        masked: false,
+        base: {
+          emp_id: hit.id,
+          name: hit.name,
+          status: "在职",
+          level: `${hit.levelCode} · ${hit.level}`,
+          tenure: tenureYr,
+          nature: hit.employeeType || "自有员工",
+          vendor: isOut ? "示例外包服务商A" : "—",
+          is_virtual: false,
+          work_hour_type: "标准工时制",
+          queue: hit.deptL5 || hit.deptL4,
+          dept_l3: hit.deptL3,
+          cost_center: `CC-${hit.centerCity.toUpperCase()}-0${1 + (seed % 5)}`,
+          work_location: hit.workLocation,
+          position: hit.position,
+          manager: hit.directManager || "区域主管(示例)",
+          director: "交付中心负责人(示例)",
+          hire_date: hit.hireDate,
+          education: hit.education,
+          school: schools[seed % schools.length],
+          major: majors[seed % majors.length],
         },
-        timeline: [
-          { date: hit.hireDate, type: "入职", title: `入职 ${hit.centerLabel} · ${hit.deptL4}` },
-          { date: "2026-09-01", type: "绩效", title: `2026H1 绩效评定：${hit.performance || "B"}（虚拟演示）` },
-        ],
+        summary: {
+          table_count: linkedTables.length,
+          perf_count: perfRows.length,
+          latest_perf: perfRows[0]["绩效等级"],
+          pay_months: ownPayRows.length + vendorPayRows.length,
+          allowance_count: allowanceRows.length,
+          mobility_count: mobilityRows.length,
+          er_count: erEvents.length,
+          risk_badge: riskBadge,
+        },
+        linked_tables: linkedTables,
+        timeline,
+        performance: { monthly: perfRows, mentor: mentorRows },
+        compensation: { own: ownPayRows, vendor: vendorPayRows, allowances: allowanceRows },
+        attendance: {
+          monthly: attMonthly,
+          daily_stats: { avg_hours: 8.1, late_cnt: 1, early_cnt: 0 },
+          leaves: leaveRows,
+        },
+        mobility: mobilityRows,
+        risk_er: { risk_badge: riskBadge, events: erEvents },
+        missing_sources: [],
       });
     }
 
