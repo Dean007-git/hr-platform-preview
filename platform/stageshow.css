@@ -1,0 +1,354 @@
+/* ==========================================================================
+   Stageshow Vanilla Kit (Zero-Dependency ES Module Stylesheet)
+   Adapted for Vanilla HTML/JS, Offline Intranet Apps & Impeccable WCAG AA
+   ========================================================================== */
+
+.ss-fit {
+  position: relative;
+  width: 100%;
+  margin-inline: auto;
+  overflow: hidden;
+  border-radius: var(--ss-ground-radius, 16px);
+}
+
+.ss-stage {
+  /* Surfaces */
+  --ss-canvas: #EEF5F4;
+  --ss-surface: #FFFFFF;
+  --ss-chrome: #F8FBFB;
+  --ss-raised: #FFFFFF;
+  --ss-well: #084C49;
+
+  /* 5-step placeholder ink scale (used ONLY for decorative Bar skeletons) */
+  --ss-ink-1: rgba(14, 42, 40, 0.05);
+  --ss-ink-2: rgba(14, 42, 40, 0.08);
+  --ss-ink-3: rgba(14, 42, 40, 0.11);
+  --ss-ink-4: rgba(14, 42, 40, 0.15);
+  --ss-ink-5: rgba(14, 42, 40, 0.22);
+  --ss-fill: #E4ECEB;
+
+  /* Lines & WCAG AA >= 4.5:1 opaque text tokens on white surface */
+  --ss-line: rgba(14, 42, 40, 0.09);
+  --ss-line-faint: rgba(14, 42, 40, 0.05);
+  --ss-text-strong: #122423;
+  --ss-text: #3E5654;
+  --ss-text-faint: #526B69;
+  --ss-icon: #48605E;
+
+  /* Brand & semantic status tokens (WCAG AA compliant) */
+  --ss-accent: #0B7A75;
+  --ss-accent-soft: #E3F3F1;
+  --ss-accent-ink: #075955;
+  --ss-success: #0E7A56;
+  --ss-success-soft: #E2F5EE;
+  --ss-warning: #9A5506;
+  --ss-warning-soft: #FEF3E2;
+  --ss-danger: #A6281B;
+  --ss-danger-soft: #FDECE9;
+
+  /* Framing depth tokens (neutral elevation shadows so dark mode never triggers chromatic glow) */
+  --ss-shadow-hero:
+    0 0 0 1px rgba(0, 0, 0, 0.08),
+    0 26px 52px -12px rgba(0, 0, 0, 0.28),
+    0 14px 28px -16px rgba(0, 0, 0, 0.24);
+  --ss-shadow-satellite:
+    0 0 0 1px rgba(0, 0, 0, 0.08),
+    0 14px 30px -8px rgba(0, 0, 0, 0.24),
+    0 4px 10px -4px rgba(0, 0, 0, 0.14);
+  --ss-shadow-ground:
+    0 0 0 1px rgba(0, 0, 0, 0.07),
+    0 20px 40px -20px rgba(0, 0, 0, 0.2);
+
+  /* Two-curve choreography easings (named cleanly without bounce/spring) */
+  --ss-ease-travel: cubic-bezier(0.45, 0, 0.1, 1);
+  --ss-ease-settle: cubic-bezier(0.22, 1, 0.36, 1);
+  --ss-ease-arrive: cubic-bezier(0.25, 0.8, 0.25, 1);
+
+  --ss-radius-sm: 6px;
+  --ss-radius-md: 8px;
+  --ss-radius-lg: 11px;
+  --ss-radius-window: 13px;
+  --ss-radius-pill: 999px;
+
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+  overflow: hidden;
+  border-radius: var(--ss-ground-radius, 16px);
+  font-family: "PingFang SC", "Hiragino Sans GB", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--ss-text-strong);
+  user-select: none;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Dark theme stage support */
+[data-theme="dark"] .ss-stage,
+.ss-stage[data-theme="dark"] {
+  --ss-canvas: #0D1918;
+  --ss-surface: #152423;
+  --ss-chrome: #1A2C2B;
+  --ss-raised: #1E3331;
+  --ss-well: #082B29;
+  --ss-ink-1: rgba(255, 255, 255, 0.05);
+  --ss-ink-2: rgba(255, 255, 255, 0.08);
+  --ss-ink-3: rgba(255, 255, 255, 0.12);
+  --ss-ink-4: rgba(255, 255, 255, 0.17);
+  --ss-ink-5: rgba(255, 255, 255, 0.24);
+  --ss-fill: #243937;
+  --ss-line: rgba(255, 255, 255, 0.1);
+  --ss-line-faint: rgba(255, 255, 255, 0.06);
+  --ss-text-strong: #ECF5F4;
+  --ss-text: #B4C9C7;
+  --ss-text-faint: #9CB3B1;
+  --ss-icon: #A4BEBC;
+  --ss-accent: #14B8A6;
+  --ss-accent-soft: rgba(20, 184, 166, 0.18);
+  --ss-accent-ink: #5EEAD4;
+  --ss-success: #34D399;
+  --ss-success-soft: rgba(52, 211, 153, 0.16);
+  --ss-warning: #FBBF24;
+  --ss-warning-soft: rgba(251, 191, 36, 0.16);
+  --ss-danger: #F87171;
+  --ss-danger-soft: rgba(248, 113, 113, 0.16);
+}
+
+/* Instant snap mode for unseen resets (act.snap) */
+.ss-stage[data-instant],
+.ss-stage[data-instant] *,
+.ss-stage [data-instant],
+.ss-stage [data-instant] * {
+  transition-duration: 0s !important;
+  animation-duration: 0s !important;
+}
+
+/* Ambient stage ground */
+.ss-ground {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(65% 80% at 12% 8%, rgba(45, 212, 191, 0.2), transparent 70%),
+    radial-gradient(60% 75% at 94% 92%, rgba(56, 189, 248, 0.16), transparent 70%),
+    linear-gradient(145deg, rgba(6, 58, 55, 0.92) 0%, rgba(9, 82, 78, 0.88) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: inherit;
+}
+
+/* Hero Product Window */
+.ss-win {
+  position: absolute;
+  z-index: 2;
+  background: var(--ss-surface);
+  border-radius: var(--ss-radius-window);
+  box-shadow: var(--ss-shadow-hero);
+  overflow: hidden;
+  transition: transform 0.55s var(--ss-ease-settle), opacity 0.4s ease;
+}
+
+.ss-win[data-receded="true"] {
+  transform: scale(0.985);
+}
+
+.ss-win-bar {
+  height: 34px;
+  padding: 0 12px;
+  background: var(--ss-chrome);
+  border-bottom: 1px solid var(--ss-line);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.ss-win-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.ss-win-dots span {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--ss-ink-4);
+}
+
+.ss-win-title {
+  font-size: 11.5px;
+  font-weight: 650;
+  color: var(--ss-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Straddling Satellite Card */
+.ss-satellite {
+  position: absolute;
+  z-index: 5;
+  background: var(--ss-raised);
+  border-radius: var(--ss-radius-lg);
+  box-shadow: var(--ss-shadow-satellite);
+  padding: 12px 14px;
+  transition:
+    transform 0.55s var(--ss-ease-arrive),
+    box-shadow 0.4s ease,
+    opacity 0.4s ease;
+}
+
+/* Decorative Skeleton Bar (Craft restraint: non-focal filler) */
+.ss-bar {
+  display: inline-block;
+  height: var(--bar-h, 6px);
+  width: var(--bar-w, 56%);
+  border-radius: 99px;
+  background: var(--ss-ink-2);
+  vertical-align: middle;
+  flex-shrink: 0;
+}
+.ss-bar[data-tone="1"] { background: var(--ss-ink-1); }
+.ss-bar[data-tone="2"] { background: var(--ss-ink-2); }
+.ss-bar[data-tone="3"] { background: var(--ss-ink-3); }
+.ss-bar[data-tone="4"] { background: var(--ss-ink-4); }
+.ss-bar[data-tone="5"] { background: var(--ss-ink-5); }
+
+/* Foot fade mask for cropped lists (framing.md rule 6) */
+.ss-fade-b {
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - var(--ss-fade, 44px)), transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 calc(100% - var(--ss-fade, 44px)), transparent 100%);
+}
+
+/* Single-slot button state morphing (motion.md: button states share one slot) */
+.ss-states {
+  display: inline-grid;
+  align-items: center;
+  justify-items: center;
+}
+.ss-states > * {
+  grid-area: 1 / 1;
+  transition: opacity 0.18s ease, transform 0.22s var(--ss-ease-settle);
+}
+.ss-states > [data-active="false"] {
+  opacity: 0;
+  transform: translateY(3px);
+  pointer-events: none;
+}
+.ss-states > [data-active="true"] {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Tabular rolling counter */
+.ss-count {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+  display: inline-block;
+}
+
+/* Choreographed SVG Cursor & Click Ripple */
+.ss-cursor {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 40;
+  pointer-events: none;
+  will-change: transform;
+  transition: opacity 0.3s ease;
+}
+
+.ss-cursor[data-idle="true"],
+.ss-cursor[data-hidden="true"] {
+  opacity: 0;
+}
+
+.ss-cursor__press {
+  display: grid;
+  transform-origin: 0 0;
+  transition: transform 0.24s var(--ss-ease-settle);
+}
+
+.ss-cursor[data-pressed="true"] .ss-cursor__press {
+  transform: scale(0.88);
+  transition: transform 0.08s ease-out;
+}
+
+.ss-cursor__glyph {
+  grid-area: 1 / 1;
+  opacity: 0;
+  transform: scale(0.75);
+  transition: opacity 0.16s ease, transform 0.18s var(--ss-ease-settle);
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.28));
+}
+
+.ss-cursor__glyph[data-active="true"] {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.ss-ripple {
+  position: absolute;
+  z-index: 35;
+  width: 26px;
+  height: 26px;
+  margin-left: -13px;
+  margin-top: -13px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(11, 122, 117, 0.55);
+  background: rgba(11, 122, 117, 0.14);
+  pointer-events: none;
+  animation: ss-ripple-expand 0.48s var(--ss-ease-settle) forwards;
+}
+
+@keyframes ss-ripple-expand {
+  from {
+    transform: scale(0.25);
+    opacity: 0.95;
+  }
+  to {
+    transform: scale(1.45);
+    opacity: 0;
+  }
+}
+
+/* Stage subtle playback control pill */
+.ss-ctrl-bar {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 30;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.ss-ctrl-btn {
+  height: 24px;
+  padding: 0 9px;
+  border-radius: 99px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(8, 46, 44, 0.72);
+  backdrop-filter: blur(6px);
+  color: #FFFFFF;
+  font-size: 11px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+
+.ss-ctrl-btn:hover {
+  background: rgba(8, 46, 44, 0.9);
+  border-color: rgba(255, 255, 255, 0.42);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ss-cursor {
+    display: none !important;
+  }
+}
