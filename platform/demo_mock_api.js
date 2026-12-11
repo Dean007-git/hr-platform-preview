@@ -4,7 +4,7 @@
   let _dataPromise = null;
   function loadDemoData() {
     if (!_dataPromise) {
-      _dataPromise = realFetch("./platform/demo_data.json").then(r => r.json());
+      _dataPromise = realFetch("./platform/demo_data.json?v=20261211c").then(r => r.json());
     }
     return _dataPromise;
   }
